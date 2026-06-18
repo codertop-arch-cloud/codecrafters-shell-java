@@ -1,4 +1,5 @@
 import java.io.File;
+import java.util.ArrayList;
 import java.util.Scanner;
 
 public class Main {
@@ -22,7 +23,12 @@ public class Main {
                 continue;
             }
 
-            String[] tokens = input.trim().split("\\s+");
+            String[] tokens = parseInput(input);
+
+            if (tokens.length == 0) {
+                continue;
+            }
+
             String command = tokens[0];
 
             // exit
@@ -58,11 +64,9 @@ public class Main {
 
                 if (path.equals("~")) {
                     dir = new File(System.getenv("HOME"));
-                }
-                else if (path.startsWith("/")) {
+                } else if (path.startsWith("/")) {
                     dir = new File(path);
-                }
-                else {
+                } else {
                     dir = new File(currentDirectory, path);
                 }
 
@@ -150,5 +154,32 @@ public class Main {
         }
 
         return null;
+    }
+
+    private static String[] parseInput(String input) {
+        ArrayList<String> tokens = new ArrayList<>();
+        StringBuilder current = new StringBuilder();
+        boolean inSingleQuote = false;
+
+        for (int i = 0; i < input.length(); i++) {
+            char c = input.charAt(i);
+
+            if (c == '\'') {
+                inSingleQuote = !inSingleQuote;
+            } else if (Character.isWhitespace(c) && !inSingleQuote) {
+                if (current.length() > 0) {
+                    tokens.add(current.toString());
+                    current.setLength(0);
+                }
+            } else {
+                current.append(c);
+            }
+        }
+
+        if (current.length() > 0) {
+            tokens.add(current.toString());
+        }
+
+        return tokens.toArray(new String[0]);
     }
 }
