@@ -4,18 +4,22 @@ public class Main {
     public static void main(String[] args) throws Exception {
         Scanner scanner = new Scanner(System.in);
 
-        while (true) {
-            System.out.print("$ ");
-            System.out.flush();
+       while (true) {
+    System.out.print("$ ");
+    System.out.flush();
 
-            if (!scanner.hasNextLine()) {
-                break;
-            }
+    if (!scanner.hasNextLine()) {
+        break;
+    }
 
-            String command = scanner.nextLine();
+    String command = scanner.nextLine();
 
-            System.out.println(command + ": command not found");
-            System.out.flush();
-        }
+    if (command.equals("exit")) {
+        break;
+    }
+
+    System.out.println(command + ": command not found");
+    System.out.flush();
+}
     }
 }
