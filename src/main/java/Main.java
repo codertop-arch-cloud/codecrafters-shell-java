@@ -167,50 +167,55 @@ public class Main {
 
     private static String[] parseInput(String input) {
 
-        ArrayList<String> tokens =
-                new ArrayList<>();
+    ArrayList<String> tokens = new ArrayList<>();
+    StringBuilder current = new StringBuilder();
 
-        StringBuilder current =
-                new StringBuilder();
+    boolean inSingleQuote = false;
+    boolean inDoubleQuote = false;
 
-        boolean inSingleQuote = false;
-        boolean inDoubleQuote = false;
+    for (int i = 0; i < input.length(); i++) {
 
-        for (int i = 0; i < input.length(); i++) {
+        char c = input.charAt(i);
 
-            char c = input.charAt(i);
-
-            if (c == '\'' && !inDoubleQuote) {
-                inSingleQuote =
-                        !inSingleQuote;
-            }
-
-            else if (c == '"'
-                    && !inSingleQuote) {
-                inDoubleQuote =
-                        !inDoubleQuote;
-            }
-
-            else if (Character.isWhitespace(c)
-                    && !inSingleQuote
-                    && !inDoubleQuote) {
-
-                if (current.length() > 0) {
-                    tokens.add(
-                            current.toString());
-                    current.setLength(0);
-                }
-            }
-
-            else {
-                current.append(c);
+        // Backslash outside quotes
+        if (c == '\\' && !inSingleQuote && !inDoubleQuote) {
+            if (i + 1 < input.length()) {
+                current.append(input.charAt(i + 1));
+                i++;
             }
         }
 
-        if (current.length() > 0) {
-            tokens.add(current.toString());
+        // Single quotes
+        else if (c == '\'' && !inDoubleQuote) {
+            inSingleQuote = !inSingleQuote;
         }
 
-        return tokens.toArray(new String[0]);
+        // Double quotes
+        else if (c == '"' && !inSingleQuote) {
+            inDoubleQuote = !inDoubleQuote;
+        }
+
+        // Whitespace outside quotes
+        else if (Character.isWhitespace(c)
+                && !inSingleQuote
+                && !inDoubleQuote) {
+
+            if (current.length() > 0) {
+                tokens.add(current.toString());
+                current.setLength(0);
+            }
+        }
+
+        // Normal character
+        else {
+            current.append(c);
+        }
     }
+
+    if (current.length() > 0) {
+        tokens.add(current.toString());
+    }
+
+    return tokens.toArray(new String[0]);
+}
 }
