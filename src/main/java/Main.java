@@ -54,10 +54,16 @@ public class Main {
                 }
 
                 String path = tokens[1];
-                File dir = new File(path);
+                File dir;
+
+                if (path.startsWith("/")) {
+                    dir = new File(path);
+                } else {
+                    dir = new File(currentDirectory, path);
+                }
 
                 if (dir.exists() && dir.isDirectory()) {
-                    currentDirectory = dir.getAbsolutePath();
+                    currentDirectory = dir.getCanonicalPath();
                 } else {
                     System.out.println(
                             "cd: " + path + ": No such file or directory");
