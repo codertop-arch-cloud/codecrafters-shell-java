@@ -4,23 +4,40 @@ public class Main {
     public static void main(String[] args) throws Exception {
         Scanner scanner = new Scanner(System.in);
 
-       while (true) {
-    System.out.print("$ ");
-    System.out.flush();
+        while (true) {
+            System.out.print("$ ");
+            System.out.flush();
 
-    if (!scanner.hasNextLine()) {
-        break;
-    }
+            if (!scanner.hasNextLine()) {
+                break;
+            }
 
-    String command = scanner.nextLine();
+            String command = scanner.nextLine();
 
-if (command.equals("exit")) {
-    break;
-} else if (command.startsWith("echo ")) {
-    System.out.println(command.substring(5));
-} else {
-    System.out.println(command + ": command not found");
-}
-}
+            if (command.equals("exit")) {
+                break;
+
+            } else if (command.startsWith("echo ")) {
+                System.out.println(command.substring(5));
+
+            } else if (command.startsWith("type ")) {
+                String arg = command.substring(5);
+
+                if (arg.equals("echo")
+                        || arg.equals("exit")
+                        || arg.equals("type")) {
+
+                    System.out.println(arg + " is a shell builtin");
+
+                } else {
+                    System.out.println(arg + ": not found");
+                }
+
+            } else {
+                System.out.println(command + ": command not found");
+            }
+        }
+
+        scanner.close();
     }
 }
