@@ -120,10 +120,22 @@ public class Main {
                 }
 
                 try {
+                    ArrayList<String> commandList =
+                            new ArrayList<>();
+
+                    // argv[0]
+                    commandList.add(command);
+
+                    // remaining arguments
+                    for (int i = 1; i < tokens.length; i++) {
+                        commandList.add(tokens[i]);
+                    }
+
                     ProcessBuilder pb =
-                            new ProcessBuilder(tokens);
+                            new ProcessBuilder(commandList);
 
                     pb.directory(new File(currentDirectory));
+
                     pb.environment().put(
                             "PATH",
                             System.getenv("PATH"));
@@ -167,71 +179,86 @@ public class Main {
 
     private static String[] parseInput(String input) {
 
-    ArrayList<String> tokens = new ArrayList<>();
-    StringBuilder current = new StringBuilder();
+        ArrayList<String> tokens =
+                new ArrayList<>();
 
-    boolean inSingleQuote = false;
-    boolean inDoubleQuote = false;
+        StringBuilder current =
+                new StringBuilder();
 
-    for (int i = 0; i < input.length(); i++) {
+        boolean inSingleQuote = false;
+        boolean inDoubleQuote = false;
 
-        char c = input.charAt(i);
+        for (int i = 0; i < input.length(); i++) {
 
-        // Backslash inside double quotes
-        if (c == '\\' && inDoubleQuote) {
-            if (i + 1 < input.length()) {
-                char next = input.charAt(i + 1);
+            char c = input.charAt(i);
 
-                if (next == '"' || next == '\\') {
-                    current.append(next);
-                    i++;
+            // backslash inside double quotes
+            if (c == '\\' && inDoubleQuote) {
+
+                if (i + 1 < input.length()) {
+                    char next = input.charAt(i + 1);
+
+                    if (next == '"' || next == '\\') {
+                        current.append(next);
+                        i++;
+                    } else {
+                        current.append('\\');
+                    }
                 } else {
                     current.append('\\');
                 }
-            } else {
-                current.append('\\');
+            }
+
+            // backslash outside quotes
+            else if (c == '\\'
+                    && !inSingleQuote
+                    && !inDoubleQuote) {
+
+                if (i + 1 < input.length()) {
+                    current.append(
+                            input.charAt(i + 1));
+                    i++;
+                }
+            }
+
+            // single quotes
+            else if (c == '\''
+                    && !inDoubleQuote) {
+
+                inSingleQuote =
+                        !inSingleQuote;
+            }
+
+            // double quotes
+            else if (c == '"'
+                    && !inSingleQuote) {
+
+                inDoubleQuote =
+                        !inDoubleQuote;
+            }
+
+            // spaces outside quotes
+            else if (Character.isWhitespace(c)
+                    && !inSingleQuote
+                    && !inDoubleQuote) {
+
+                if (current.length() > 0) {
+                    tokens.add(
+                            current.toString());
+                    current.setLength(0);
+                }
+            }
+
+            // normal character
+            else {
+                current.append(c);
             }
         }
 
-        // Backslash outside quotes
-        else if (c == '\\' && !inSingleQuote && !inDoubleQuote) {
-            if (i + 1 < input.length()) {
-                current.append(input.charAt(i + 1));
-                i++;
-            }
+        if (current.length() > 0) {
+            tokens.add(current.toString());
         }
 
-        // Single quotes
-        else if (c == '\'' && !inDoubleQuote) {
-            inSingleQuote = !inSingleQuote;
-        }
-
-        // Double quotes
-        else if (c == '"' && !inSingleQuote) {
-            inDoubleQuote = !inDoubleQuote;
-        }
-
-        // Spaces outside quotes
-        else if (Character.isWhitespace(c)
-                && !inSingleQuote
-                && !inDoubleQuote) {
-
-            if (current.length() > 0) {
-                tokens.add(current.toString());
-                current.setLength(0);
-            }
-        }
-
-        // Normal character
-        else {
-            current.append(c);
-        }
+        return tokens.toArray(new String[0]);
     }
-
-    if (current.length() > 0) {
-        tokens.add(current.toString());
-    }
-
-    return tokens.toArray(new String[0]);
-}
 }
