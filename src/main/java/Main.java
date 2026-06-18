@@ -177,8 +177,24 @@ public class Main {
 
         char c = input.charAt(i);
 
+        // Backslash inside double quotes
+        if (c == '\\' && inDoubleQuote) {
+            if (i + 1 < input.length()) {
+                char next = input.charAt(i + 1);
+
+                if (next == '"' || next == '\\') {
+                    current.append(next);
+                    i++;
+                } else {
+                    current.append('\\');
+                }
+            } else {
+                current.append('\\');
+            }
+        }
+
         // Backslash outside quotes
-        if (c == '\\' && !inSingleQuote && !inDoubleQuote) {
+        else if (c == '\\' && !inSingleQuote && !inDoubleQuote) {
             if (i + 1 < input.length()) {
                 current.append(input.charAt(i + 1));
                 i++;
@@ -195,7 +211,7 @@ public class Main {
             inDoubleQuote = !inDoubleQuote;
         }
 
-        // Whitespace outside quotes
+        // Spaces outside quotes
         else if (Character.isWhitespace(c)
                 && !inSingleQuote
                 && !inDoubleQuote) {
