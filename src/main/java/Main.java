@@ -1,7 +1,8 @@
-import java.util.Scanner;
 import java.io.File;
+import java.util.Scanner;
 
 public class Main {
+
     public static void main(String[] args) throws Exception {
         Scanner scanner = new Scanner(System.in);
 
@@ -13,17 +14,41 @@ public class Main {
                 break;
             }
 
-            String command = scanner.nextLine();
+            String input = scanner.nextLine();
 
+            if (input.isEmpty()) {
+                continue;
+            }
+
+            String[] tokens = input.trim().split("\\s+");
+            String command = tokens[0];
+
+            // exit
             if (command.equals("exit")) {
                 break;
+            }
 
-            } else if (command.startsWith("echo ")) {
-                System.out.println(command.substring(5));
+            // echo
+            else if (command.equals("echo")) {
+                if (tokens.length > 1) {
+                    for (int i = 1; i < tokens.length; i++) {
+                        System.out.print(tokens[i]);
+                        if (i < tokens.length - 1) {
+                            System.out.print(" ");
+                        }
+                    }
+                }
+                System.out.println();
+            }
 
-            } else if (command.startsWith("type ")) {
+            // type
+            else if (command.equals("type")) {
 
-                String arg = command.substring(5);
+                if (tokens.length < 2) {
+                    continue;
+                }
+
+                String arg = tokens[1];
 
                 if (arg.equals("echo")
                         || arg.equals("exit")
@@ -33,32 +58,62 @@ public class Main {
 
                 } else {
 
-                    String pathEnv = System.getenv("PATH");
-                    String[] paths = pathEnv.split(File.pathSeparator);
+                    File file = findInPath(arg);
 
-                    boolean found = false;
-
-                    for (String dir : paths) {
-
-                        File file = new File(dir, arg);
-
-                        if (file.exists() && file.canExecute()) {
-                            System.out.println(arg + " is " + file.getAbsolutePath());
-                            found = true;
-                            break;
-                        }
-                    }
-
-                    if (!found) {
+                    if (file != null) {
+                        System.out.println(arg + " is " + file.getAbsolutePath());
+                    } else {
                         System.out.println(arg + ": not found");
                     }
                 }
+            }
 
-            } else {
-                System.out.println(command + ": command not found");
+            // external commands
+            else {
+
+                File exe = findInPath(command);
+
+                if (exe == null) {
+                    System.out.println(command + ": command not found");
+                    continue;
+                }
+
+                try {
+                    ProcessBuilder pb = new ProcessBuilder(tokens);
+
+                    pb.environment().put("PATH", System.getenv("PATH"));
+
+                    pb.inheritIO();
+
+                    Process process = pb.start();
+                    process.waitFor();
+
+                } catch (Exception e) {
+                    System.out.println(command + ": command not found");
+                }
             }
         }
 
         scanner.close();
+    }
+
+    private static File findInPath(String cmd) {
+        String pathEnv = System.getenv("PATH");
+
+        if (pathEnv == null) {
+            return null;
+        }
+
+        String[] paths = pathEnv.split(File.pathSeparator);
+
+        for (String dir : paths) {
+            File file = new File(dir, cmd);
+
+            if (file.exists() && file.canExecute()) {
+                return file;
+            }
+        }
+
+        return null;
     }
 }
