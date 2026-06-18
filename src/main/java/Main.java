@@ -100,7 +100,8 @@ public class Main {
                     File file = findInPath(arg);
 
                     if (file != null) {
-                        System.out.println(arg + " is " + file.getAbsolutePath());
+                        System.out.println(arg + " is "
+                                + file.getAbsolutePath());
                     } else {
                         System.out.println(arg + ": not found");
                     }
@@ -113,22 +114,28 @@ public class Main {
                 File exe = findInPath(command);
 
                 if (exe == null) {
-                    System.out.println(command + ": command not found");
+                    System.out.println(command
+                            + ": command not found");
                     continue;
                 }
 
                 try {
-                    ProcessBuilder pb = new ProcessBuilder(tokens);
+                    ProcessBuilder pb =
+                            new ProcessBuilder(tokens);
 
                     pb.directory(new File(currentDirectory));
-                    pb.environment().put("PATH", System.getenv("PATH"));
+                    pb.environment().put(
+                            "PATH",
+                            System.getenv("PATH"));
+
                     pb.inheritIO();
 
                     Process process = pb.start();
                     process.waitFor();
 
                 } catch (Exception e) {
-                    System.out.println(command + ": command not found");
+                    System.out.println(command
+                            + ": command not found");
                 }
             }
         }
@@ -143,12 +150,14 @@ public class Main {
             return null;
         }
 
-        String[] paths = pathEnv.split(File.pathSeparator);
+        String[] paths =
+                pathEnv.split(File.pathSeparator);
 
         for (String dir : paths) {
             File file = new File(dir, cmd);
 
-            if (file.exists() && file.canExecute()) {
+            if (file.exists()
+                    && file.canExecute()) {
                 return file;
             }
         }
@@ -157,21 +166,43 @@ public class Main {
     }
 
     private static String[] parseInput(String input) {
-        ArrayList<String> tokens = new ArrayList<>();
-        StringBuilder current = new StringBuilder();
+
+        ArrayList<String> tokens =
+                new ArrayList<>();
+
+        StringBuilder current =
+                new StringBuilder();
+
         boolean inSingleQuote = false;
+        boolean inDoubleQuote = false;
 
         for (int i = 0; i < input.length(); i++) {
+
             char c = input.charAt(i);
 
-            if (c == '\'') {
-                inSingleQuote = !inSingleQuote;
-            } else if (Character.isWhitespace(c) && !inSingleQuote) {
+            if (c == '\'' && !inDoubleQuote) {
+                inSingleQuote =
+                        !inSingleQuote;
+            }
+
+            else if (c == '"'
+                    && !inSingleQuote) {
+                inDoubleQuote =
+                        !inDoubleQuote;
+            }
+
+            else if (Character.isWhitespace(c)
+                    && !inSingleQuote
+                    && !inDoubleQuote) {
+
                 if (current.length() > 0) {
-                    tokens.add(current.toString());
+                    tokens.add(
+                            current.toString());
                     current.setLength(0);
                 }
-            } else {
+            }
+
+            else {
                 current.append(c);
             }
         }
