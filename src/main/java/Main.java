@@ -30,15 +30,18 @@ public class Main {
 
             // echo
             else if (command.equals("echo")) {
-                if (tokens.length > 1) {
-                    for (int i = 1; i < tokens.length; i++) {
-                        System.out.print(tokens[i]);
-                        if (i < tokens.length - 1) {
-                            System.out.print(" ");
-                        }
+                for (int i = 1; i < tokens.length; i++) {
+                    System.out.print(tokens[i]);
+                    if (i < tokens.length - 1) {
+                        System.out.print(" ");
                     }
                 }
                 System.out.println();
+            }
+
+            // pwd
+            else if (command.equals("pwd")) {
+                System.out.println(System.getProperty("user.dir"));
             }
 
             // type
@@ -52,7 +55,8 @@ public class Main {
 
                 if (arg.equals("echo")
                         || arg.equals("exit")
-                        || arg.equals("type")) {
+                        || arg.equals("type")
+                        || arg.equals("pwd")) {
 
                     System.out.println(arg + " is a shell builtin");
 
