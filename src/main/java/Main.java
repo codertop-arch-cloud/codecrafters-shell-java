@@ -658,8 +658,18 @@ public class Main {
 
                     // NEW: background vs foreground handling
                     if (runInBackground) {
- 
-                         int jobNumber = jobList.size() + 1;
+                          int jobNumber;
+                          if (jobList.isEmpty()) {
+                              jobNumber = 1;
+                          } else {
+                              int maxJobNumber = 0;
+                              for (BackgroundJob j : jobList) {
+                                  if (j.jobNumber > maxJobNumber) {
+                                      maxJobNumber = j.jobNumber;
+                                  }
+                              }
+                              jobNumber = maxJobNumber + 1;
+                          }
  
                          StringBuilder cmdBuilder = new StringBuilder();
                          cmdBuilder.append(command);
