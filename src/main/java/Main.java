@@ -307,8 +307,7 @@ public class Main {
 
                     sb.append(tokens[i]);
 
-                    if (i 
-                            tokens.length - 1) {
+                    if (i < tokens.length - 1) {
                         sb.append(" ");
                     }
                 }
