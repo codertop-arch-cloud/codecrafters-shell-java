@@ -481,6 +481,7 @@ public class Main {
                 }
                 else if (!output.isEmpty()) {
                     System.out.println(output);
+                    System.out.flush();
                 }
 
                 if (redirectError) {
@@ -570,22 +571,21 @@ public class Main {
 
                     // NEW: background vs foreground handling
                     if (runInBackground) {
-
+ 
                         int jobNumber = jobList.size() + 1;
-
-                        StringBuilder jobLine = new StringBuilder();
-                        jobLine.append("[").append(jobNumber).append("] ");
-                        jobLine.append("Running").append("  ");
-                        jobLine.append(command);
-
+ 
+                        StringBuilder cmdBuilder = new StringBuilder();
+                        cmdBuilder.append(command);
                         for (int i = 1; i < tokens.length; i++) {
-                            jobLine.append(" ").append(tokens[i]);
+                            cmdBuilder.append(" ").append(tokens[i]);
                         }
-
-                        jobLine.append(" &");
-
-                        jobList.add(jobLine.toString());
-
+                        cmdBuilder.append(" &");
+ 
+                        String statusField = String.format("%-24s", "Running");
+                        String jobLine = "[" + jobNumber + "]+  " + statusField + cmdBuilder.toString();
+ 
+                        jobList.add(jobLine);
+ 
                         System.out.println(
                                 "[" + jobNumber + "] " + process.pid());
                     }
