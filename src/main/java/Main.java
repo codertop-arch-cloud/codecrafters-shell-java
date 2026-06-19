@@ -342,6 +342,118 @@ public class Main {
                 continue;
             }
 
+            boolean hasPipeline = false;
+            for (String t : tokens) {
+                if (t.equals("|")) {
+                    hasPipeline = true;
+                    break;
+                }
+            }
+
+            if (hasPipeline) {
+                ArrayList<ArrayList<String>> pipelineCommands = new ArrayList<>();
+                ArrayList<String> currentCmd = new ArrayList<>();
+                for (String t : tokens) {
+                    if (t.equals("|")) {
+                        if (!currentCmd.isEmpty()) {
+                            pipelineCommands.add(currentCmd);
+                            currentCmd = new ArrayList<>();
+                        }
+                    } else {
+                        currentCmd.add(t);
+                    }
+                }
+                if (!currentCmd.isEmpty()) {
+                    pipelineCommands.add(currentCmd);
+                }
+
+                ArrayList<ProcessBuilder> builders = new ArrayList<>();
+                for (int i = 0; i < pipelineCommands.size(); i++) {
+                    ArrayList<String> cmdTokens = pipelineCommands.get(i);
+                    String cmdName = cmdTokens.get(0);
+
+                    File exe = findInPath(cmdName);
+                    if (exe == null) {
+                        System.out.println(cmdName + ": command not found");
+                        builders = null;
+                        break;
+                    }
+
+                    ArrayList<String> fullCmd = new ArrayList<>();
+                    fullCmd.add(exe.getAbsolutePath());
+                    for (int j = 1; j < cmdTokens.size(); j++) {
+                        fullCmd.add(cmdTokens.get(j));
+                    }
+
+                    ProcessBuilder pb = new ProcessBuilder(fullCmd);
+                    pb.directory(new File(currentDirectory));
+                    pb.environment().put("PATH", System.getenv("PATH"));
+
+                    if (redirectError) {
+                        if (appendError) {
+                            pb.redirectError(ProcessBuilder.Redirect.appendTo(new File(errorFile)));
+                        } else {
+                            pb.redirectError(new File(errorFile));
+                        }
+                    } else {
+                        pb.redirectError(ProcessBuilder.Redirect.INHERIT);
+                    }
+
+                    builders.add(pb);
+                }
+
+                if (builders != null && !builders.isEmpty()) {
+                    builders.get(0).redirectInput(ProcessBuilder.Redirect.INHERIT);
+
+                    ProcessBuilder lastPb = builders.get(builders.size() - 1);
+                    if (redirectOutput) {
+                        if (appendOutput) {
+                            lastPb.redirectOutput(ProcessBuilder.Redirect.appendTo(new File(outputFile)));
+                        } else {
+                            lastPb.redirectOutput(new File(outputFile));
+                        }
+                    } else {
+                        lastPb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
+                    }
+
+                    try {
+                        java.util.List<Process> processes = ProcessBuilder.startPipeline(builders);
+                        if (runInBackground) {
+                            int jobNumber;
+                            if (jobList.isEmpty()) {
+                                jobNumber = 1;
+                            } else {
+                                int maxJobNumber = 0;
+                                for (BackgroundJob j : jobList) {
+                                    if (j.jobNumber > maxJobNumber) {
+                                        maxJobNumber = j.jobNumber;
+                                    }
+                                }
+                                jobNumber = maxJobNumber + 1;
+                            }
+
+                            StringBuilder cmdBuilder = new StringBuilder();
+                            for (int i = 0; i < tokens.length; i++) {
+                                if (i > 0) cmdBuilder.append(" ");
+                                cmdBuilder.append(tokens[i]);
+                            }
+
+                            Process lastProcess = processes.get(processes.size() - 1);
+                            BackgroundJob job = new BackgroundJob(jobNumber, lastProcess.pid(), cmdBuilder.toString(), lastProcess);
+                            jobList.add(job);
+
+                            System.out.println("[" + jobNumber + "] " + lastProcess.pid());
+                            System.out.flush();
+                        } else {
+                            processes.get(processes.size() - 1).waitFor();
+                        }
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
+                }
+                continue;
+            }
+
             String command = tokens[0];
 
             // exit
