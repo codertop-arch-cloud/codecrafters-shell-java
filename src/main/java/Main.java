@@ -626,7 +626,7 @@ public class Main {
                          System.out.println(
                                  "[" + jobNumber + "] " + process.pid());
                          System.out.flush();
-                     }
+                      }
                     else {
                         process.waitFor();
                     }
