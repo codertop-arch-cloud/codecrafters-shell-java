@@ -485,6 +485,13 @@ public class Main {
                     }
  
                     boolean isAlive = job.process.isAlive();
+                    if (isAlive) {
+                        try {
+                            isAlive = !job.process.waitFor(50, java.util.concurrent.TimeUnit.MILLISECONDS);
+                        } catch (InterruptedException e) {
+                            Thread.currentThread().interrupt();
+                        }
+                    }
                     String status;
                     String cmdDisplay;
                     if (isAlive) {
