@@ -10,11 +10,13 @@ public class Main {
         int jobNumber;
         long pid;
         String commandString;
+        Process process;
 
-        public BackgroundJob(int jobNumber, long pid, String commandString) {
+        public BackgroundJob(int jobNumber, long pid, String commandString, Process process) {
             this.jobNumber = jobNumber;
             this.pid = pid;
             this.commandString = commandString;
+            this.process = process;
         }
     }
 
@@ -470,6 +472,7 @@ public class Main {
             else if (command.equals("jobs")) {
  
                 StringBuilder sb = new StringBuilder();
+                ArrayList<BackgroundJob> completedJobs = new ArrayList<>();
  
                 int n = jobList.size();
                 for (int i = 0; i < n; i++) {
@@ -481,13 +484,27 @@ public class Main {
                         marker = '-';
                     }
  
-                    String statusField = String.format("%-24s", "Running");
-                    String line = "[" + job.jobNumber + "]" + marker + "  " + statusField + job.commandString;
+                    boolean isAlive = job.process.isAlive();
+                    String status;
+                    String cmdDisplay;
+                    if (isAlive) {
+                        status = "Running";
+                        cmdDisplay = job.commandString + " &";
+                    } else {
+                        status = "Done";
+                        cmdDisplay = job.commandString;
+                        completedJobs.add(job);
+                    }
+ 
+                    String statusField = String.format("%-24s", status);
+                    String line = "[" + job.jobNumber + "]" + marker + "  " + statusField + cmdDisplay;
                     sb.append(line);
                     if (i < n - 1) {
                         sb.append("\n");
                     }
                 }
+ 
+                jobList.removeAll(completedJobs);
  
                 String output = sb.toString();
  
@@ -595,22 +612,21 @@ public class Main {
                     // NEW: background vs foreground handling
                     if (runInBackground) {
  
-                        int jobNumber = jobList.size() + 1;
+                         int jobNumber = jobList.size() + 1;
  
-                        StringBuilder cmdBuilder = new StringBuilder();
-                        cmdBuilder.append(command);
-                        for (int i = 1; i < tokens.length; i++) {
-                            cmdBuilder.append(" ").append(tokens[i]);
-                        }
-                        cmdBuilder.append(" &");
+                         StringBuilder cmdBuilder = new StringBuilder();
+                         cmdBuilder.append(command);
+                         for (int i = 1; i < tokens.length; i++) {
+                             cmdBuilder.append(" ").append(tokens[i]);
+                         }
  
-                        BackgroundJob job = new BackgroundJob(jobNumber, process.pid(), cmdBuilder.toString());
-                        jobList.add(job);
+                         BackgroundJob job = new BackgroundJob(jobNumber, process.pid(), cmdBuilder.toString(), process);
+                         jobList.add(job);
  
-                        System.out.println(
-                                "[" + jobNumber + "] " + process.pid());
-                        System.out.flush();
-                    }
+                         System.out.println(
+                                 "[" + jobNumber + "] " + process.pid());
+                         System.out.flush();
+                     }
                     else {
                         process.waitFor();
                     }
