@@ -6,7 +6,19 @@ public class Main {
 
     private static final String[] BUILTINS = {"echo", "exit", "type", "pwd", "cd", "jobs"};
 
-    private static final ArrayList<String> jobList = new ArrayList<>();
+    private static class BackgroundJob {
+        int jobNumber;
+        long pid;
+        String commandString;
+
+        public BackgroundJob(int jobNumber, long pid, String commandString) {
+            this.jobNumber = jobNumber;
+            this.pid = pid;
+            this.commandString = commandString;
+        }
+    }
+
+    private static final ArrayList<BackgroundJob> jobList = new ArrayList<>();
 
     private static File findInPath(String cmd) {
         String pathEnv = System.getenv("PATH");
@@ -456,24 +468,35 @@ public class Main {
 
             // NEW: jobs
             else if (command.equals("jobs")) {
-
+ 
                 StringBuilder sb = new StringBuilder();
-
-                for (int i = 0; i < jobList.size(); i++) {
-                    sb.append(jobList.get(i));
-                    if (i < jobList.size() - 1) {
+ 
+                int n = jobList.size();
+                for (int i = 0; i < n; i++) {
+                    BackgroundJob job = jobList.get(i);
+                    char marker = ' ';
+                    if (i == n - 1) {
+                        marker = '+';
+                    } else if (i == n - 2) {
+                        marker = '-';
+                    }
+ 
+                    String statusField = String.format("%-24s", "Running");
+                    String line = "[" + job.jobNumber + "]" + marker + "  " + statusField + job.commandString;
+                    sb.append(line);
+                    if (i < n - 1) {
                         sb.append("\n");
                     }
                 }
-
+ 
                 String output = sb.toString();
-
+ 
                 if (redirectOutput) {
-
+ 
                     java.io.PrintWriter writer =
                             new java.io.PrintWriter(
                                     new FileWriter(outputFile, appendOutput));
-
+ 
                     if (!output.isEmpty()) {
                         writer.println(output);
                     }
@@ -483,7 +506,7 @@ public class Main {
                     System.out.println(output);
                     System.out.flush();
                 }
-
+ 
                 if (redirectError) {
                     new java.io.PrintWriter(
                             new FileWriter(errorFile, appendError)).close();
@@ -581,13 +604,12 @@ public class Main {
                         }
                         cmdBuilder.append(" &");
  
-                        String statusField = String.format("%-24s", "Running");
-                        String jobLine = "[" + jobNumber + "]+  " + statusField + cmdBuilder.toString();
- 
-                        jobList.add(jobLine);
+                        BackgroundJob job = new BackgroundJob(jobNumber, process.pid(), cmdBuilder.toString());
+                        jobList.add(job);
  
                         System.out.println(
                                 "[" + jobNumber + "] " + process.pid());
+                        System.out.flush();
                     }
                     else {
                         process.waitFor();
