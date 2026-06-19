@@ -3,18 +3,27 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
-
+ 
     <groupId>io.codecrafters</groupId>
     <artifactId>codecrafters-shell</artifactId>
     <version>1.0</version>
-
+ 
    <properties>
         <maven.compiler.source>26</maven.compiler.source>
         <maven.compiler.target>26</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <java.version>26</java.version>
     </properties>
-
+ 
+    <!-- NEW: JLine dependency for raw-terminal input + tab completion -->
+    <dependencies>
+        <dependency>
+            <groupId>org.jline</groupId>
+            <artifactId>jline</artifactId>
+            <version>3.26.3</version>
+        </dependency>
+    </dependencies>
+ 
     <build>
         <plugins>
             <plugin>
@@ -44,7 +53,7 @@
                     </archive>
                     <outputDirectory>${dir}</outputDirectory>
                 </configuration>
-
+ 
                 <executions>
                     <execution>
                         <id>make-assembly</id>
@@ -57,5 +66,6 @@
             </plugin>
         </plugins>
     </build>
-
+ 
 </project>
+ 
