@@ -22,6 +22,44 @@ public class Main {
 
     private static final ArrayList<BackgroundJob> jobList = new ArrayList<>();
 
+    private static void reapBeforePrompt() {
+        StringBuilder sb = new StringBuilder();
+        ArrayList<BackgroundJob> completedJobs = new ArrayList<>();
+
+        int n = jobList.size();
+        for (int i = 0; i < n; i++) {
+            BackgroundJob job = jobList.get(i);
+            char marker = ' ';
+            if (i == n - 1) {
+                marker = '+';
+            } else if (i == n - 2) {
+                marker = '-';
+            }
+
+            boolean isAlive = job.process.isAlive();
+            if (isAlive) {
+                try {
+                    isAlive = !job.process.waitFor(10, java.util.concurrent.TimeUnit.MILLISECONDS);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+
+            if (!isAlive) {
+                String statusField = String.format("%-24s", "Done");
+                String line = "[" + job.jobNumber + "]" + marker + "  " + statusField + job.commandString;
+                sb.append(line).append("\n");
+                completedJobs.add(job);
+            }
+        }
+
+        if (!completedJobs.isEmpty()) {
+            jobList.removeAll(completedJobs);
+            System.out.print(sb.toString());
+            System.out.flush();
+        }
+    }
+
     private static File findInPath(String cmd) {
         String pathEnv = System.getenv("PATH");
 
@@ -193,6 +231,8 @@ public class Main {
         enableRawMode();
 
         while (true) {
+
+            reapBeforePrompt();
 
             System.out.print("$ ");
             System.out.flush();
