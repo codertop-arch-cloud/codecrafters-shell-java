@@ -24,6 +24,32 @@ public class Main {
             }
 
             String[] tokens = parseInput(input);
+            String outputFile = null;
+boolean redirectOutput = false;
+
+ArrayList<String> temp = new ArrayList<>();
+
+for (int i = 0; i < tokens.length; i++) {
+    if (tokens[i].equals(">") ||
+        tokens[i].equals("1>")) {
+
+        redirectOutput = true;
+
+        if (i + 1 < tokens.length) {
+            outputFile = tokens[i + 1];
+        }
+
+        break;
+    }
+
+    temp.add(tokens[i]);
+}
+
+tokens = temp.toArray(new String[0]);
+
+if (tokens.length == 0) {
+    continue;
+}
 
             if (tokens.length == 0) {
                 continue;
@@ -38,14 +64,37 @@ public class Main {
 
             // echo
             else if (command.equals("echo")) {
-                for (int i = 1; i < tokens.length; i++) {
-                    System.out.print(tokens[i]);
-                    if (i < tokens.length - 1) {
-                        System.out.print(" ");
-                    }
-                }
-                System.out.println();
-            }
+
+    StringBuilder sb =
+            new StringBuilder();
+
+    for (int i = 1;
+         i < tokens.length;
+         i++) {
+
+        sb.append(tokens[i]);
+
+        if (i < tokens.length - 1) {
+            sb.append(" ");
+        }
+    }
+
+    String output = sb.toString();
+
+    if (redirectOutput) {
+
+        java.io.PrintWriter writer =
+                new java.io.PrintWriter(
+                        outputFile);
+
+        writer.println(output);
+        writer.close();
+
+    } else {
+
+        System.out.println(output);
+    }
+}
 
             // pwd
             else if (command.equals("pwd")) {
@@ -140,10 +189,21 @@ public class Main {
                             "PATH",
                             System.getenv("PATH"));
 
-                    pb.inheritIO();
+                    if (redirectOutput) {
 
-                    Process process = pb.start();
-                    process.waitFor();
+    pb.redirectOutput(
+            new File(outputFile));
+
+    pb.redirectError(
+            ProcessBuilder.Redirect.INHERIT);
+
+} else {
+
+    pb.inheritIO();
+}
+
+Process process = pb.start();
+process.waitFor();
 
                 } catch (Exception e) {
                     System.out.println(command
